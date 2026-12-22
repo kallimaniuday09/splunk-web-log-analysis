@@ -1,0 +1,26 @@
+PROJECT 3: WEB SERVER LOG ANALYSIS - SPL QUERIES
+Data file: web_logs_clean.csv (time range: All time)
+
+1. All events (expected: 16):
+source="web_logs_clean.csv"
+
+2. Top client IPs:
+source="web_logs_clean.csv" | top limit=10 clientip
+
+3. HTTP status codes:
+source="web_logs_clean.csv" | stats count by status
+
+4. 404 errors per IP:
+source="web_logs_clean.csv" status=404 | stats count by clientip | sort -count
+
+5. Most requested missing pages:
+source="web_logs_clean.csv" status=404 | stats count by uri | sort -count
+
+6. Detection rule (more than 5 x 404 from one IP):
+source="web_logs_clean.csv" status=404 | stats count by clientip | where count > 5
+
+7. Timeline of suspicious IP:
+source="web_logs_clean.csv" clientip="203.0.113.50" | sort _time | table _time method uri status
+
+8. 404 errors over time (dashboard panel):
+source="web_logs_clean.csv" status=404 | timechart span=1m count
